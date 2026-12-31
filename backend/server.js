@@ -1,10 +1,6 @@
 import http from "node:http";
 import { search } from "./search.js";
 
-if (!process.env.ANTHROPIC_API_KEY) {
-  console.error("Set ANTHROPIC_API_KEY first");
-  process.exit(1);
-}
 const hits = new Map();
 setInterval(() => hits.clear(), 60_000).unref();
 
@@ -38,4 +34,4 @@ http.createServer(async (req, res) => {
     console.error(e);
     send(res, 502, { error: e.message });
   }
-}).listen(process.env.PORT || 8787, process.env.HOST || "127.0.0.1", () => console.log("Finder backend running"));
+}).listen(process.env.PORT || 8787, process.env.HOST || "127.0.0.1", () => console.log(`Finder backend running (${process.env.ANTHROPIC_API_KEY ? "AI" : "free"} mode)`));

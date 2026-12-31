@@ -1,5 +1,6 @@
 import { aredlLevels, gddlLevels } from "./sources.js";
 import { askJSON } from "./ai.js";
+import { localIntent, localRank } from "./local.js";
 
 const DIFFICULTIES = ["easy", "medium", "hard", "insane", "extreme"];
 const MODES = ["wave", "ship", "cube", "ufo", "robot", "spider", "swing"];
@@ -34,7 +35,10 @@ export async function search(input) {
   const extreme = await aredlLevels().catch((e) => (notes.push(e.message), []));
   const tagNames = [...new Set(extreme.flatMap((l) => l.tags))];
 
-  const intent = await askJSON(
+  const useAI = Boolean(process.env.ANTHROPIC_API_KEY);
+  if (!useAI) notes.push("Free mode: keyword matching, no AI.");
+
+  const intent = !useAI ? localIntent({ request: input.query, availableTags: tagNames }) : await askJSON(
     "You interpret Geometry Dash level search requests. Return {difficulty: easy|medium|hard|insane|extreme|null, " +
       "gamemodes: string[], tags: string[] (only from availableTags), similarTo: level name or null, underrated: boolean}.",
     { request: input.query, availableTags: tagNames }
@@ -78,9 +82,9 @@ export async function search(input) {
     .sort((a, b) => b[0] - a[0])
     .slice(0, 60)
     .map(([, l]) => l);
-  if (!candidates.length) return { results: [], note: notes[0] ?? "No matching levels" };
+  if (!candidates.length) return { results: [], note: notes.join(" ") || "No matching levels" };
 
-  const ranked = await askJSON(
+  const ranked = !useAI ? localRank({ wanted, reference: ref, candidates }) : await askJSON(
     "Rank the best 8 candidates for the request. Use ONLY candidate ids. Return {results:[{id, reason, gameplay, " +
       "decoration}]}. Plain English ASCII, each under 90 characters. Base gameplay on the given tags. If you rely " +
       "on your own knowledge of a level, start that field with 'AI estimate:'. If you don't know, write 'Unknown'. " +
