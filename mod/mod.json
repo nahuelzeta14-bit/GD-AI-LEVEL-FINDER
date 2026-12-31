@@ -1,0 +1,14 @@
+{
+  "geode": "6.2.0",
+  "gd": { "win": "2.2091", "android": "2.2091", "mac": "2.2091", "ios": "2.2091" },
+  "id": "yourname.ai-level-finder",
+  "name": "GD AI Level Finder",
+  "version": "v0.1.0",
+  "developer": "yourname",
+  "description": "Describe the level you want and get recommendations of real, existing levels.",
+  "dependencies": { "geode.node-ids": ">=1.23.2" },
+  "settings": {
+    "backend-url": { "type": "string", "name": "Backend URL", "description": "Your finder backend, without a trailing slash.", "default": "http://127.0.0.1:8787" },
+    "access-token": { "type": "string", "name": "Access token", "description": "Only if your backend sets ACCESS_TOKEN.", "default": "" }
+  }
+}
